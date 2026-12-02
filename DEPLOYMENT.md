@@ -7,17 +7,17 @@ The Render service is the **development/demo** environment and deploys the `dev`
 | Setting | Render development | VPS production |
 | --- | --- | --- |
 | Git branch | `dev` | `main` |
-| Database | Dev-only Atlas database and database user | Prod-only Atlas database and database user |
+| Database | Atlas `test` database and dev-only database user | Atlas `shree_clinic_prod` database and prod-only database user |
 | Public URL | Render URL | `https://YOUR_DOMAIN.in` |
 | Secrets | Render service Environment panel | `/etc/shree-pharma-clinic.env` on VPS |
 
-Best isolation is separate Atlas projects/clusters for dev and production. If budget requires one cluster, use two databases and two database users with access scoped to only their own database. Do not reuse a password or URI between environments. In Atlas, allow the Render egress addresses only on the dev database and the VPS static IPv4 `/32` only on production. Avoid `0.0.0.0/0`.
+Best isolation is separate Atlas projects/clusters for dev and production. If budget requires one cluster, use two databases and two database users with access scoped to only their own database. Here, the existing `test` database remains dev and `shree_clinic_prod` is production. Do not reuse a password or URI between environments. In Atlas, allow the Render egress addresses only on the dev database and the VPS static IPv4 `/32` only on production. Avoid `0.0.0.0/0`.
 
 ## Render dev service
 
 `render.yaml` configures the `dev` branch and the Node version. In the Render service's **Environment** panel, set:
 
-- `MONGO_URI`: dev-only Atlas URI/database and dev-only database user.
+- `MONGO_URI`: Atlas URI ending in `/test` and the `shree_dev_app` database user.
 - `CLIENT_ORIGIN`: the exact Render HTTPS origin, for example `https://your-service.onrender.com`.
 - Keep `NODE_ENV=production`, `HOSPITAL_TIME_ZONE=Asia/Kolkata`, and `TRUST_PROXY=1` as configured. Render is the one trusted proxy in this setup.
 
@@ -30,7 +30,7 @@ Use a supported Ubuntu LTS image. Keep Node on the same pinned 24.x release as `
 1. In the VPS provider panel, note the static public IPv4. Connect using an SSH key. Create a non-root deploy account named `shreeclinic`; disable password SSH only after key login has been confirmed.
 2. Update Ubuntu and install Nginx, Git, and UFW. Allow SSH, HTTP (80), and HTTPS (443) in UFW and the VPS provider firewall. Do not expose port 5000 publicly.
 3. In BigRock DNS, point the root domain (`@`) to the VPS IPv4 with an A record. Point `www` to the root domain with a CNAME, or add an A record to the same IPv4. Do not publish an AAAA record unless IPv6 is configured on the VPS.
-4. Create a **production-only** Atlas database and database user. Add only the VPS public IPv4 as `/32` in the production Atlas IP access list. Enable Atlas backups and test a restore before relying on them.
+4. Use the **production-only** `shree_clinic_prod` database and `prashik....`, scoped to `readWrite` on that database only. Add only the VPS public IPv4 as `/32` in the production Atlas IP access list. Enable Atlas backups and test a restore before relying on them.
 5. Clone the GitHub repository under `/var/www/shree-pharma-clinic` and check out `main`. Install dependencies and build the frontend:
 
    ```bash
@@ -63,7 +63,7 @@ Use a supported Ubuntu LTS image. Keep Node on the same pinned 24.x release as `
 
 ### Production secrets template
 
-`deploy/production.env.example` is only a template. Keep `/etc/shree-pharma-clinic.env` on the VPS, outside the repository. The real `MONGO_URI` must include the intended production database name. URL-encode special characters in the database password. The app does not need the Atlas console/admin account; it needs a database user scoped to the application's production database.
+`deploy/production.env.example` is only a template. Keep `/etc/shree-pharma-clinic.env` on the VPS, outside the repository. The real `MONGO_URI` must end in `/shree_clinic_prod` before its query options. URL-encode special characters in the database password. The app does not need the Atlas console/admin account; it needs a database user scoped to the application's production database.
 
 ### Updates after launch
 
