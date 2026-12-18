@@ -1,5 +1,6 @@
 const clinicWhatsApp = "https://wa.me/917218979098?text=Hello%20Shree%20Pharma%20and%20Clinic";
 const clinicInstagram = "https://www.instagram.com/shreepharmaclinic/";
+const clinicLocation = "https://www.google.com/maps/place/SHREE+PHARMA+AND+CLINIC/@18.2994796,74.7504706,919m/data=!3m2!1e3!4b1!4m6!3m5!1s0x3bc371df63af7187:0x3ae93cf2ff0cfcd0!8m2!3d18.2994796!4d74.7530455!16s%2Fg%2F11zcsqv8dz?entry=ttu&g_ep=EgoyMDI2MTIxNS4wIKXMDSoASAFQAw%3D%3D";
 
 function SocialIcon({ name }) {
   if (name === "WhatsApp") {
@@ -71,6 +72,14 @@ function Footer() {
               <br />
               Bhigwan MH, India
             </p>
+            <a
+              href={clinicLocation}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 inline-flex text-sm font-semibold text-blue-300 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            >
+              Get directions <span aria-hidden="true" className="ml-1">↗</span>
+            </a>
           </div>
 
           <div>
